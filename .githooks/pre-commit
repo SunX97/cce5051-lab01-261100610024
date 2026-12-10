@@ -1,0 +1,7 @@
+#!/bin/sh
+# Refuse to commit a .env file: it holds secrets.
+if git diff --cached --name-only | grep -q '\.env$'; then
+  echo "pre-commit: .env is staged. It holds secrets and must not be committed."
+  echo "Unstage it with: git restore --staged .env"
+  exit 1
+fi

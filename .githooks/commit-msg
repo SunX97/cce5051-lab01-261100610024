@@ -1,0 +1,22 @@
+#!/bin/sh
+# Check the commit message against the team's rules. $1 is the file that holds the message.
+first_line=$(head -n 1 "$1" | tr -d '\r')
+
+# Messages that Git writes itself
+case "$first_line" in
+  "Merge "*|"Revert "*) exit 0 ;;
+esac
+
+pattern='^(feat|fix|docs|style|refactor|test|chore|ci|build|perf|revert)(\([a-z0-9-]+\))?!?: [a-z](.*[^.])?$'
+if ! printf '%s\n' "$first_line" | grep -Eq "$pattern"; then
+  echo "commit-msg: the message does not follow the team's rules."
+  echo "  Format:  type(scope): subject"
+  echo "  Types:   feat fix docs style refactor test chore ci build perf revert"
+  echo "  The subject starts lower-case and has no full stop at the end."
+  exit 1
+fi
+
+if [ "${#first_line}" -gt 72 ]; then
+  echo "commit-msg: the first line has ${#first_line} characters. Keep it to 72 or fewer."
+  exit 1
+fi
